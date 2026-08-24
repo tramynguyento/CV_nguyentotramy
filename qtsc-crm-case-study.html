@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QTSC CRM — a case study · Nguyễn Tô Trà My</title>
+<meta name="description" content="How a commercial account manager designed, built and shipped the CRM and AI assistant her team now runs on.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=Lora:ital,wght@0,400..600;1,400..600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdfdfc; --surface:#f0efec; --ink:#16181a; --accent:#1f4e4a;
+  --accent-700:#1f4e4a; --accent-300:#a4c7c1; --accent-100:#e9f1ef;
+  --n-700:#5e6160; --n-800:#424544;
+  --rule:color-mix(in srgb,#16181a 16%,transparent);
+  --head:"Cormorant Garamond",Georgia,serif;
+  --body:"Lora",Georgia,serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);
+  font-size:15px;line-height:1.62;text-wrap:pretty;-webkit-font-smoothing:antialiased}
+.wrap{max-width:760px;margin:0 auto;padding:56px 28px 88px}
+a{color:var(--accent-700);text-decoration:none;border-bottom:1px solid var(--accent-300)}
+a:hover{border-bottom-color:var(--accent-700)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+.eyebrow{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-700)}
+h1{font-family:var(--head);font-weight:400;font-size:clamp(34px,6vw,46px);
+  line-height:1.06;letter-spacing:.01em;margin:10px 0 0}
+h2{font-family:var(--head);font-weight:500;font-size:15px;letter-spacing:.14em;
+  text-transform:uppercase;margin:52px 0 0;padding-bottom:6px;border-bottom:1px solid var(--rule)}
+h3{font-family:var(--head);font-weight:600;font-size:21px;line-height:1.25;margin:26px 0 6px}
+p{margin:0 0 14px}
+.lede{font-size:17px;line-height:1.6;margin-top:18px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:12px;color:var(--n-700);
+  margin-top:16px;padding-top:14px;border-top:2px solid var(--ink)}
+.after-h2{margin-top:18px}
+ul{margin:0 0 14px;padding-left:16px;list-style:square}
+li{margin-bottom:5px}
+li::marker{color:var(--accent);font-size:.85em}
+strong{font-weight:600}
+.quiet{color:var(--n-700);font-size:13px}
+
+/* Signature: the reconciliation ledger */
+.ledger{margin:26px 0 8px;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:2px 0}
+.ledger table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.ledger th{font-family:var(--body);font-weight:400;font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--n-700);text-align:right;padding:10px 0 8px;
+  border-bottom:1px solid var(--rule)}
+.ledger th:first-child{text-align:left}
+.ledger td{padding:7px 0;font-size:13.5px;text-align:right;border-bottom:1px solid var(--rule)}
+.ledger td:first-child{text-align:left;color:var(--n-700);font-size:12.5px}
+.ledger tr:last-child td{border-bottom:0}
+.ledger .zero{color:var(--accent-700)}
+.ledger tr.total td{font-family:var(--head);font-size:17px;font-weight:600;padding-top:11px}
+.ledger tr.total td:first-child{font-family:var(--body);font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;font-weight:400;color:var(--accent-700)}
+.caption{font-size:11.5px;color:var(--n-700);margin:8px 0 0}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:2px;margin:20px 0 4px;background:var(--rule);border:1px solid var(--rule)}
+.fact{background:var(--bg);padding:13px 14px}
+.fact b{display:block;font-family:var(--head);font-size:25px;font-weight:600;line-height:1.1}
+.fact span{display:block;font-size:11px;color:var(--n-700);margin-top:3px}
+
+.modules{display:grid;grid-template-columns:auto 1fr;gap:9px 18px;margin:18px 0 4px;font-size:13.5px}
+.modules dt{font-size:10px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--accent-700);padding-top:4px}
+.modules dd{margin:0}
+
+.note{border-left:2px solid var(--accent-300);padding:2px 0 2px 16px;margin:18px 0;
+  font-size:13.5px;color:var(--n-800)}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--rule);
+  font-size:12.5px;color:var(--n-700)}
+
+@media print{
+  body{background:#fff;font-size:11pt}
+  .wrap{max-width:none;padding:0}
+  a{border-bottom:0;color:var(--ink)}
+  h2{margin-top:26px}
+  .facts{break-inside:avoid}
+  .ledger{break-inside:avoid}
+}
+@media (max-width:520px){
+  .wrap{padding:38px 20px 64px}
+  .modules{grid-template-columns:1fr;gap:3px 0}
+  .modules dd{margin-bottom:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="eyebrow">Case study · built 2025–present</div>
+  <h1>The CRM I built for the commercial team I work on</h1>
+  <p class="lede">I manage around 30 corporate accounts at Quang Trung Software City, Vietnam's largest concentrated software park. I am not an engineer. I designed, coded and shipped the system that team now runs on every day, and I still own it.</p>
+  <div class="meta">
+    <span>Nguyễn Tô Trà My</span>
+    <span>React · Firebase · Cloud Functions</span>
+    <span>Sole developer and administrator</span>
+    <span><a href="index.html">Back to CV</a></span>
+  </div>
+</header>
+
+<h2>The problem</h2>
+<p class="after-h2">A multi-building commercial portfolio with roughly 200 tenants was being run on paper contract files and disconnected spreadsheets. Nobody could answer basic commercial questions quickly: what is vacant right now, what expires this quarter, why did revenue move. Worse, the two numbers the business steered by — bookings and accounting revenue — disagreed, and the disagreement had been argued about for years without being resolved.</p>
+<p>I had the problem in front of me every day. So I built the fix rather than write another request for one.</p>
+
+<h2>The number that mattered first</h2>
+<p class="after-h2">Before adding a single feature, I had to make the revenue trustworthy. Bookings and accrual revenue diverge for a legitimate reason — a booking lands the whole term on the signature date, while accounting recognises it month by month — but nobody could decompose the gap, so both numbers were treated as suspect.</p>
+<p>I built a reconciliation layer that resolves the difference contract by contract, agreed the recognition rules line by line with Finance, and then ran my engine against theirs across a full year.</p>
+
+<div class="ledger">
+  <table>
+    <thead>
+      <tr><th>Verification run · 12 months</th><th>Contract lines</th><th>Variance</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Rent recognised per month</td><td>all periods</td><td class="zero">0</td></tr>
+      <tr><td>Service charge, separate start date</td><td>all periods</td><td class="zero">0</td></tr>
+      <tr><td>Mid-month price changes, split lines</td><td>all periods</td><td class="zero">0</td></tr>
+      <tr><td>Early terminations and annexes</td><td>all periods</td><td class="zero">0</td></tr>
+      <tr class="total"><td>Difference against accounting</td><td></td><td class="zero">0</td></tr>
+    </tbody>
+  </table>
+</div>
+<p class="caption">Rebuilt revenue engine, checked line by line against the existing accounting figures across twelve consecutive months.</p>
+
+<p>Getting to zero meant handling the cases that actually break these systems: contracts whose billing start date differs from their signature date, rent and service charges billed from different dates, pro-rating by the real number of days in a partial month, mid-month price changes split into two lines, early terminations. Along the way the engine caught contradictory source data — a contract whose components billed a year before the contract itself began. I patched that in three places: the engine clamps the dates, the entry form blocks the save, and a data-quality rule flags anything that slipped through earlier.</p>
+<p class="note">This is the part I would want to be asked about. Writing the code was the easy half; the hard half was sitting with Finance and agreeing what a number means before automating it.</p>
+
+<h2>What's in it</h2>
+<dl class="modules">
+  <dt>Commercial</dt>
+  <dd>Contact capture, lead qualification, a nine-stage opportunity pipeline with stage gating and a rules engine, quotations with an approval workflow, MOU and contract execution, annex and renewal management.</dd>
+  <dt>Assets</dt>
+  <dd>Inventory across multiple buildings, an interactive floor plan with polygon drawing and coordinate pins, handover records.</dd>
+  <dt>Operations</dt>
+  <dd>After-sales tickets with SLA tracking and a service KPI dashboard, partner and channel management, sales, marketing and inventory reporting.</dd>
+  <dt>Governance</dt>
+  <dd>Revenue reconciliation, the monthly statement export Finance now uses, a data-health tab running 18 proactive quality rules, role-based access enforced in the database rules, soft delete, daily backups and point-in-time recovery.</dd>
+</dl>
+
+<div class="facts">
+  <div class="fact"><b>~900</b><span>legacy records migrated</span></div>
+  <div class="fact"><b>9</b><span>gated pipeline stages</span></div>
+  <div class="fact"><b>18</b><span>data-quality rules</span></div>
+  <div class="fact"><b>200+</b><span>automated tests</span></div>
+</div>
+
+<h2>Putting AI into production, not into a deck</h2>
+<p class="after-h2">The team's real question was never "can we have AI." It was "why do I have to hunt through a spreadsheet to answer a question I already know the answer exists for." So I built an assistant on Cloud Functions with sixteen read tools over the live database. Anyone can ask in plain Vietnamese — what is vacant in this building, what expires this quarter, why revenue moved between these two periods — and get an answer computed off real records, with the same formulas the dashboards use. Read-only, and the tools a person can reach are scoped to their role.</p>
+<h3>What went wrong, and what I did about it</h3>
+<p>Early on a colleague asked whether a particular building had vacancies. The assistant said no. The dashboard, on the same data, listed two. Then, pressed on it, the assistant invented an explanation — that the records must be incomplete.</p>
+<p>Two failures, and the second one is the serious one. The first was mine: a tool was querying a collection by the wrong name and a deleted-record filter was missing, so it returned empty and empty looked like an answer. The second was a design failure — a tool that returns nothing must be able to say <em>this returned nothing</em> rather than let the model narrate around the hole.</p>
+<p>I shipped it in three passes, each with tests, rather than one big fix: correct the queries and the soft-delete filter; extract the shared business rules so the assistant and the app can never drift apart; then add the analytical tools that decompose a revenue change back to individual contracts instead of summarising it away. The next thing on the list is logging every question, every tool call and every result, so I can audit its answers instead of trusting them.</p>
+
+<h2>The half nobody sees: getting it used</h2>
+<p class="after-h2">A system of record is only a system of record if people use it. I ran the adoption as hard as the build — permissions, training, migrating around 900 legacy records, and writing the conventions the team now works to. I restructured the navigation into four task-based areas after watching how people actually moved through it. I cleaned a 927-row, seventeen-sheet contact file down to 198 real accounts before letting any of it in.</p>
+<p>The rules I care most about are the boring ones: stable record identifiers that never change, a single source of truth for interaction history, fields the app owns that a spreadsheet sync cannot overwrite. Those are what stop a working system from quietly rotting.</p>
+
+<h2>How it is built</h2>
+<p class="after-h2">React and Vite on the front end, Firebase for data, auth and hosting, Cloud Functions for the assistant, and a Google Apps Script layer that keeps a legacy spreadsheet workflow in sync via batched writes. Access control is enforced in the database rules, not just the interface. Point-in-time recovery and scheduled daily backups are on. The codebase is under version control with a test suite in the low hundreds, which exists because I am one person and regressions are expensive when nobody else is checking.</p>
+<p class="quiet">Every part of it — the data model, the business rules, the code, the rollout — is mine. Where I did not know something, I learned it in the middle of a live system that people were depending on, which is a slower and more careful way to learn than a course.</p>
+
+<h2>What I would do differently</h2>
+<p class="after-h2">I built it as one monolithic application first and split it into modules later. That cost me time I would not spend again. I also shipped the AI assistant before I had observability on it, which is how a wrong answer got in front of a colleague instead of in front of me. The lesson generalises past this project: instrument the thing that speaks to users before you let it speak.</p>
+
+<footer>
+  This is an internal production system, so there is no public login. Happy to walk through it live, or share screenshots and the data model on request. Tenant names and commercial terms are omitted here.
+  <br><br>
+  <a href="index.html">Back to CV</a> · <a href="mailto:tramynguyento@gmail.com">tramynguyento@gmail.com</a>
+</footer>
+
+</div>
+</body>
+</html>
